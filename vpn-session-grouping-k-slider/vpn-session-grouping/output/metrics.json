@@ -1,0 +1,201 @@
+{
+  "metrics": {
+    "proposed": {
+      "n_groups": 12,
+      "n_groups_ge_min": 12,
+      "singletons": 0,
+      "silhouette": 0.4751,
+      "coverage": 0.979,
+      "weak_session_coverage": 0.875,
+      "systemic_groups": 8,
+      "purity": 0.9818,
+      "inverse_purity": 0.8317,
+      "nmi": 0.9205,
+      "ari": 0.8529,
+      "method": "agglomerative k=8 + behavioural refinement"
+    },
+    "baseline": {
+      "n_groups": 55,
+      "n_groups_ge_min": 25,
+      "singletons": 15,
+      "silhouette": -0.0113,
+      "coverage": 0.256,
+      "weak_session_coverage": 0.6837,
+      "systemic_groups": 14,
+      "purity": 0.8518,
+      "inverse_purity": 0.3275,
+      "nmi": 0.6495,
+      "ari": 0.3553,
+      "method": "cipher-suite string"
+    },
+    "min_group_size": 40,
+    "n_sessions": 4000,
+    "n_weak_sessions": 2352,
+    "n_gateways": 12,
+    "has_ground_truth": true
+  },
+  "model_search": [
+    {
+      "method": "kmeans",
+      "k": 3,
+      "silhouette": 0.416
+    },
+    {
+      "method": "agglomerative",
+      "k": 3,
+      "silhouette": 0.3752
+    },
+    {
+      "method": "kmeans",
+      "k": 4,
+      "silhouette": 0.394
+    },
+    {
+      "method": "agglomerative",
+      "k": 4,
+      "silhouette": 0.3995
+    },
+    {
+      "method": "kmeans",
+      "k": 5,
+      "silhouette": 0.4686
+    },
+    {
+      "method": "agglomerative",
+      "k": 5,
+      "silhouette": 0.4569
+    },
+    {
+      "method": "kmeans",
+      "k": 6,
+      "silhouette": 0.5221
+    },
+    {
+      "method": "agglomerative",
+      "k": 6,
+      "silhouette": 0.5028
+    },
+    {
+      "method": "kmeans",
+      "k": 7,
+      "silhouette": 0.5559
+    },
+    {
+      "method": "agglomerative",
+      "k": 7,
+      "silhouette": 0.5555
+    },
+    {
+      "method": "kmeans",
+      "k": 8,
+      "silhouette": 0.5622
+    },
+    {
+      "method": "agglomerative",
+      "k": 8,
+      "silhouette": 0.5622
+    },
+    {
+      "method": "kmeans",
+      "k": 9,
+      "silhouette": 0.5564
+    },
+    {
+      "method": "agglomerative",
+      "k": 9,
+      "silhouette": 0.5519
+    },
+    {
+      "method": "kmeans",
+      "k": 10,
+      "silhouette": 0.5242
+    },
+    {
+      "method": "agglomerative",
+      "k": 10,
+      "silhouette": 0.5496
+    },
+    {
+      "method": "kmeans",
+      "k": 11,
+      "silhouette": 0.5135
+    },
+    {
+      "method": "agglomerative",
+      "k": 11,
+      "silhouette": 0.5274
+    },
+    {
+      "method": "kmeans",
+      "k": 12,
+      "silhouette": 0.4954
+    },
+    {
+      "method": "agglomerative",
+      "k": 12,
+      "silhouette": 0.4897
+    },
+    {
+      "method": "kmeans",
+      "k": 13,
+      "silhouette": 0.4603
+    },
+    {
+      "method": "agglomerative",
+      "k": 13,
+      "silhouette": 0.4905
+    },
+    {
+      "method": "kmeans",
+      "k": 14,
+      "silhouette": 0.4592
+    },
+    {
+      "method": "agglomerative",
+      "k": 14,
+      "silhouette": 0.4848
+    },
+    {
+      "method": "kmeans",
+      "k": 15,
+      "silhouette": 0.4425
+    },
+    {
+      "method": "agglomerative",
+      "k": 15,
+      "silhouette": 0.4476
+    },
+    {
+      "method": "kmeans",
+      "k": 16,
+      "silhouette": 0.4316
+    },
+    {
+      "method": "agglomerative",
+      "k": 16,
+      "silhouette": 0.4517
+    }
+  ],
+  "refinement": [
+    {
+      "parent": 0,
+      "k": 2,
+      "silhouette": 0.3318
+    },
+    {
+      "parent": 1,
+      "k": 2,
+      "silhouette": 0.3515
+    },
+    {
+      "parent": 5,
+      "k": 2,
+      "silhouette": 0.2735
+    },
+    {
+      "parent": 6,
+      "k": 2,
+      "silhouette": 0.4407
+    }
+  ]
+}

@@ -1,0 +1,1673 @@
+[
+  {
+    "group": 2,
+    "name": "IKEv1 \u00b7 Aggressive \u00b7 AES-128-CBC \u00b7 DH2 \u00b7 PSK+XAUTH \u00b7 no-PFS \u00b7 no-MFA",
+    "size": 406,
+    "share": 0.1015,
+    "mean_risk": 88.9,
+    "tier": "Critical",
+    "gateways": [
+      "gw-blr-01",
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-hyd-01",
+      "gw-mum-02",
+      "gw-nyc-01"
+    ],
+    "n_gateways": 6,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 336,
+    "distinct_cipher_strings": 13,
+    "top_cipher_strings": {
+      "AES128-SHA1 DH2": 106,
+      "AES128-SHA1 DH5": 106,
+      "ikev1:aes128-sha1-modp1024": 39,
+      "ikev1:aes128-sha1-modp1536": 37,
+      "IKEV1 esp-aes esp-sha-hmac group 2": 34
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.985,
+      "W03": 1.0,
+      "W04": 0.978,
+      "W05": 1.0,
+      "W06": 1.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.012,
+      "W10": 0.993,
+      "W11": 0.966,
+      "W12": 0.931,
+      "W13": 0.655,
+      "W14": 0.049,
+      "W15": 0.015
+    },
+    "systemic_findings": [
+      "W02",
+      "W03",
+      "W04",
+      "W05",
+      "W06",
+      "W10",
+      "W11",
+      "W12",
+      "W13"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv1",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "aggressive",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-128-CBC",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "SHA1",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "2",
+        "share": 0.512
+      },
+      "auth_method": {
+        "value": "PSK+XAUTH",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 0.022,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.007,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.973,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.985,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 0.83,
+      "median_ike_lifetime_h": 15.86,
+      "median_ipsec_lifetime_h": 4.64,
+      "median_client_age_d": 870,
+      "mean_failed_auth": 3.38,
+      "median_mb": 24.3,
+      "split_tunnel_rate": 0.973
+    },
+    "remediation": [
+      "Require DH group 19/20/21 (ECP) or at least group 14; drop modp768/1024/1536.",
+      "Use SHA-256/384 integrity and PRF, or an AEAD cipher (GCM/ChaCha20).",
+      "Enable PFS on child SAs / use ECDHE-only TLS suites.",
+      "Disable aggressive mode; migrate remote access to IKEv2 with certificates/EAP.",
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA.",
+      "Enforce MFA for all user-facing VPN profiles.",
+      "Disable split tunnelling for unmanaged/no-MFA profiles or force-tunnel sensitive routes.",
+      "Push client upgrades; block clients older than the supported baseline via posture checks.",
+      "Investigate brute-force/credential stuffing; add lockout and rate limiting."
+    ],
+    "class_mix": {
+      "IKEV1_AGGRESSIVE_PSK": 406
+    },
+    "traits": [
+      {
+        "feature": "aggressive mode",
+        "z": 2.97,
+        "direction": "higher"
+      },
+      {
+        "feature": "failed auth attempts",
+        "z": 1.9,
+        "direction": "higher"
+      },
+      {
+        "feature": "integrity strength",
+        "z": -1.38,
+        "direction": "lower"
+      },
+      {
+        "feature": "AEAD usage",
+        "z": -1.38,
+        "direction": "lower"
+      }
+    ]
+  },
+  {
+    "group": 10,
+    "name": "TLS-VPN \u00b7 AES-128-CBC \u00b7 TLS1.0 \u00b7 PASSWORD \u00b7 no-MFA",
+    "size": 168,
+    "share": 0.042,
+    "mean_risk": 87.9,
+    "tier": "Critical",
+    "gateways": [
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-hyd-01",
+      "gw-mum-02",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 5,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 149,
+    "distinct_cipher_strings": 2,
+    "top_cipher_strings": {
+      "TLS_RSA_WITH_AES_128_CBC_SHA": 100,
+      "AES128-SHA": 68
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.0,
+      "W03": 1.0,
+      "W04": 0.982,
+      "W05": 0.0,
+      "W06": 1.0,
+      "W07": 1.0,
+      "W08": 1.0,
+      "W09": 0.0,
+      "W10": 0.988,
+      "W11": 0.964,
+      "W12": 1.0,
+      "W13": 0.351,
+      "W14": 0.952,
+      "W15": 0.97
+    },
+    "systemic_findings": [
+      "W03",
+      "W04",
+      "W06",
+      "W07",
+      "W08",
+      "W10",
+      "W11",
+      "W12",
+      "W14",
+      "W15"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "TLS-VPN",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-128-CBC",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "SHA1",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "0",
+        "share": 1.0
+      },
+      "auth_method": {
+        "value": "PASSWORD",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "TLS1.0",
+        "share": 0.518
+      },
+      "pfs": {
+        "value": 0.018,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.012,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.976,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.03,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 1.76,
+      "median_ike_lifetime_h": 0.0,
+      "median_ipsec_lifetime_h": 0.0,
+      "median_client_age_d": 1712,
+      "mean_failed_auth": 2.27,
+      "median_mb": 20.6,
+      "split_tunnel_rate": 0.976
+    },
+    "remediation": [
+      "Use SHA-256/384 integrity and PRF, or an AEAD cipher (GCM/ChaCha20).",
+      "Enable PFS on child SAs / use ECDHE-only TLS suites.",
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA.",
+      "Set minimum TLS 1.2 (prefer 1.3) on the SSL-VPN portal and clients.",
+      "Reissue gateway/client certificates with RSA-3072+ or ECDSA P-256/P-384.",
+      "Enforce MFA for all user-facing VPN profiles.",
+      "Disable split tunnelling for unmanaged/no-MFA profiles or force-tunnel sensitive routes.",
+      "Push client upgrades; block clients older than the supported baseline via posture checks.",
+      "Disable client-initiated renegotiation; check for flapping tunnels / DoS.",
+      "Enable DPD/keepalives so orphaned SAs are torn down."
+    ],
+    "class_mix": {
+      "SSLVPN_LEGACY_TLS10": 168
+    },
+    "traits": [
+      {
+        "feature": "TLS version",
+        "z": -3.12,
+        "direction": "lower"
+      },
+      {
+        "feature": "cert key strength",
+        "z": -2.48,
+        "direction": "lower"
+      },
+      {
+        "feature": "DPD",
+        "z": -2.27,
+        "direction": "lower"
+      },
+      {
+        "feature": "DH strength",
+        "z": -1.63,
+        "direction": "lower"
+      }
+    ]
+  },
+  {
+    "group": 9,
+    "name": "TLS-VPN \u00b7 AES-128-CBC \u00b7 TLS1.0 \u00b7 PASSWORD \u00b7 no-MFA",
+    "size": 180,
+    "share": 0.045,
+    "mean_risk": 84.3,
+    "tier": "Critical",
+    "gateways": [
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-hyd-01",
+      "gw-mum-02",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 5,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 158,
+    "distinct_cipher_strings": 2,
+    "top_cipher_strings": {
+      "TLS_RSA_WITH_AES_128_CBC_SHA": 110,
+      "AES128-SHA": 70
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.0,
+      "W03": 1.0,
+      "W04": 0.983,
+      "W05": 0.0,
+      "W06": 1.0,
+      "W07": 1.0,
+      "W08": 0.0,
+      "W09": 0.0,
+      "W10": 0.994,
+      "W11": 0.961,
+      "W12": 1.0,
+      "W13": 0.311,
+      "W14": 0.939,
+      "W15": 0.972
+    },
+    "systemic_findings": [
+      "W03",
+      "W04",
+      "W06",
+      "W07",
+      "W10",
+      "W11",
+      "W12",
+      "W14",
+      "W15"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "TLS-VPN",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-128-CBC",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "SHA1",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "0",
+        "share": 1.0
+      },
+      "auth_method": {
+        "value": "PASSWORD",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "TLS1.0",
+        "share": 0.511
+      },
+      "pfs": {
+        "value": 0.017,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.006,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.967,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.028,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 1.79,
+      "median_ike_lifetime_h": 0.0,
+      "median_ipsec_lifetime_h": 0.0,
+      "median_client_age_d": 1687,
+      "mean_failed_auth": 1.96,
+      "median_mb": 24.0,
+      "split_tunnel_rate": 0.967
+    },
+    "remediation": [
+      "Use SHA-256/384 integrity and PRF, or an AEAD cipher (GCM/ChaCha20).",
+      "Enable PFS on child SAs / use ECDHE-only TLS suites.",
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA.",
+      "Set minimum TLS 1.2 (prefer 1.3) on the SSL-VPN portal and clients.",
+      "Enforce MFA for all user-facing VPN profiles.",
+      "Disable split tunnelling for unmanaged/no-MFA profiles or force-tunnel sensitive routes.",
+      "Push client upgrades; block clients older than the supported baseline via posture checks.",
+      "Disable client-initiated renegotiation; check for flapping tunnels / DoS.",
+      "Enable DPD/keepalives so orphaned SAs are torn down."
+    ],
+    "class_mix": {
+      "SSLVPN_LEGACY_TLS10": 180
+    },
+    "traits": [
+      {
+        "feature": "TLS version",
+        "z": -3.11,
+        "direction": "lower"
+      },
+      {
+        "feature": "DPD",
+        "z": -2.28,
+        "direction": "lower"
+      },
+      {
+        "feature": "DH strength",
+        "z": -1.63,
+        "direction": "lower"
+      },
+      {
+        "feature": "child SA lifetime",
+        "z": -1.58,
+        "direction": "lower"
+      }
+    ]
+  },
+  {
+    "group": 4,
+    "name": "IKEv1 \u00b7 3DES-CBC \u00b7 DH2 \u00b7 PSK \u00b7 no-PFS",
+    "size": 384,
+    "share": 0.096,
+    "mean_risk": 82.5,
+    "tier": "Critical",
+    "gateways": [
+      "gw-dc-core",
+      "gw-fra-01",
+      "gw-mum-01",
+      "gw-nyc-01",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 5,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "strongswan"
+    ],
+    "n_users": 99,
+    "distinct_cipher_strings": 7,
+    "top_cipher_strings": {
+      "ikev1:3des-sha1-modp1024": 153,
+      "IKEV1 esp-3des esp-sha-hmac group 2": 152,
+      "3DES-SHA1 DH2": 72,
+      "ikev1:3des-sha1-ecp256": 3,
+      "IKEV1 esp-3des esp-sha-hmac group 19": 2
+    },
+    "prevalence": {
+      "W01": 1.0,
+      "W02": 0.984,
+      "W03": 1.0,
+      "W04": 0.987,
+      "W05": 0.0,
+      "W06": 1.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.979,
+      "W10": 0.0,
+      "W11": 0.016,
+      "W12": 0.0,
+      "W13": 0.008,
+      "W14": 0.0,
+      "W15": 0.013
+    },
+    "systemic_findings": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W06",
+      "W09"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv1",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "main",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "3DES-CBC",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "SHA1",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "2",
+        "share": 0.982
+      },
+      "auth_method": {
+        "value": "PSK",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 0.013,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.01,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.016,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.987,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 73.57,
+      "median_ike_lifetime_h": 24.0,
+      "median_ipsec_lifetime_h": 15.61,
+      "median_client_age_d": 2169,
+      "mean_failed_auth": 0.1,
+      "median_mb": 10242.4,
+      "split_tunnel_rate": 0.016
+    },
+    "remediation": [
+      "Move proposals to AES-256-GCM or ChaCha20-Poly1305; remove 3DES/DES from all proposal lists.",
+      "Require DH group 19/20/21 (ECP) or at least group 14; drop modp768/1024/1536.",
+      "Use SHA-256/384 integrity and PRF, or an AEAD cipher (GCM/ChaCha20).",
+      "Enable PFS on child SAs / use ECDHE-only TLS suites.",
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA.",
+      "Cap IKE SA at 24h and child SA at 8h (1h recommended) to bound key exposure."
+    ],
+    "class_mix": {
+      "LEGACY_S2S_3DES": 384
+    },
+    "traits": [
+      {
+        "feature": "cipher strength",
+        "z": -2.44,
+        "direction": "lower"
+      },
+      {
+        "feature": "client age",
+        "z": 1.93,
+        "direction": "higher"
+      },
+      {
+        "feature": "traffic volume",
+        "z": 1.89,
+        "direction": "higher"
+      },
+      {
+        "feature": "session duration",
+        "z": 1.79,
+        "direction": "higher"
+      }
+    ]
+  },
+  {
+    "group": 7,
+    "name": "IKEv2 \u00b7 AES-256-CBC \u00b7 DH5 \u00b7 PSK",
+    "size": 237,
+    "share": 0.0592,
+    "mean_risk": 61.2,
+    "tier": "High",
+    "gateways": [
+      "gw-dc-core",
+      "gw-fra-01",
+      "gw-lon-01",
+      "gw-partner-01"
+    ],
+    "n_gateways": 4,
+    "vendors": [
+      "cisco",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 77,
+    "distinct_cipher_strings": 8,
+    "top_cipher_strings": {
+      "ikev2:aes256-sha1-modp1536": 59,
+      "ikev2:aes256-sha1-modp1024": 50,
+      "ikev2/aes-256-cbc/sha1/group2": 34,
+      "IKEV2 esp-aes-256 esp-sha-hmac group 2": 33,
+      "ikev2/aes-256-cbc/sha1/group5": 31
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.992,
+      "W03": 1.0,
+      "W04": 0.021,
+      "W05": 0.0,
+      "W06": 1.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.004,
+      "W10": 0.0,
+      "W11": 0.021,
+      "W12": 0.0,
+      "W13": 0.008,
+      "W14": 0.0,
+      "W15": 0.03
+    },
+    "systemic_findings": [
+      "W02",
+      "W03",
+      "W06"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv2",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-CBC",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "SHA1",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "5",
+        "share": 0.498
+      },
+      "auth_method": {
+        "value": "PSK",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 0.979,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.025,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.021,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.97,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 27.32,
+      "median_ike_lifetime_h": 15.19,
+      "median_ipsec_lifetime_h": 4.5,
+      "median_client_age_d": 1339,
+      "mean_failed_auth": 0.12,
+      "median_mb": 1840.9,
+      "split_tunnel_rate": 0.021
+    },
+    "remediation": [
+      "Require DH group 19/20/21 (ECP) or at least group 14; drop modp768/1024/1536.",
+      "Use SHA-256/384 integrity and PRF, or an AEAD cipher (GCM/ChaCha20).",
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA."
+    ],
+    "class_mix": {
+      "PARTNER_DH2_SHA1": 237
+    },
+    "traits": [
+      {
+        "feature": "upload ratio",
+        "z": 1.55,
+        "direction": "higher"
+      },
+      {
+        "feature": "integrity strength",
+        "z": -1.38,
+        "direction": "lower"
+      },
+      {
+        "feature": "AEAD usage",
+        "z": -1.38,
+        "direction": "lower"
+      },
+      {
+        "feature": "session duration",
+        "z": 1.18,
+        "direction": "higher"
+      }
+    ]
+  },
+  {
+    "group": 1,
+    "name": "IKEv2 \u00b7 AES-256-GCM \u00b7 DH19 \u00b7 RSA-CERT \u00b7 no-PFS \u00b7 no-MFA",
+    "size": 413,
+    "share": 0.1032,
+    "mean_risk": 49.5,
+    "tier": "High",
+    "gateways": [
+      "gw-blr-01",
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-fra-01",
+      "gw-hyd-01",
+      "gw-lon-01",
+      "gw-mum-02",
+      "gw-nyc-01",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 9,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 329,
+    "distinct_cipher_strings": 14,
+    "top_cipher_strings": {
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 19": 49,
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 20": 49,
+      "AES256GCM-SHA384 DH14": 46,
+      "AES256GCM-SHA384 DH19": 46,
+      "AES256GCM-SHA384 DH20": 45
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.005,
+      "W03": 0.0,
+      "W04": 0.847,
+      "W05": 0.0,
+      "W06": 0.005,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.954,
+      "W10": 0.639,
+      "W11": 0.438,
+      "W12": 0.816,
+      "W13": 0.022,
+      "W14": 0.0,
+      "W15": 0.55
+    },
+    "systemic_findings": [
+      "W04",
+      "W09",
+      "W10",
+      "W12"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv2",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-GCM",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "19",
+        "share": 0.346
+      },
+      "auth_method": {
+        "value": "RSA-CERT",
+        "share": 0.646
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 0.153,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.356,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.68,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.45,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 4.38,
+      "median_ike_lifetime_h": 41.0,
+      "median_ipsec_lifetime_h": 25.89,
+      "median_client_age_d": 667,
+      "mean_failed_auth": 0.42,
+      "median_mb": 163.6,
+      "split_tunnel_rate": 0.68
+    },
+    "remediation": [
+      "Enable PFS on child SAs / use ECDHE-only TLS suites.",
+      "Cap IKE SA at 24h and child SA at 8h (1h recommended) to bound key exposure.",
+      "Enforce MFA for all user-facing VPN profiles.",
+      "Push client upgrades; block clients older than the supported baseline via posture checks."
+    ],
+    "class_mix": {
+      "IKEV2_STALE_NOPFS": 399,
+      "IKEV2_MODERN": 12,
+      "IKEV2_BRANCH_PSK": 2
+    },
+    "traits": [
+      {
+        "feature": "DPD",
+        "z": -1.1,
+        "direction": "lower"
+      },
+      {
+        "feature": "child SA lifetime",
+        "z": 1.0,
+        "direction": "higher"
+      },
+      {
+        "feature": "PFS",
+        "z": -0.91,
+        "direction": "lower"
+      },
+      {
+        "feature": "IKE SA lifetime",
+        "z": 0.86,
+        "direction": "higher"
+      }
+    ]
+  },
+  {
+    "group": 11,
+    "name": "IKEv2 \u00b7 AES-256-GCM \u00b7 DH19 \u00b7 PSK \u00b7 no-PFS",
+    "size": 104,
+    "share": 0.026,
+    "mean_risk": 40.6,
+    "tier": "Medium",
+    "gateways": [
+      "gw-blr-01",
+      "gw-dc-core",
+      "gw-hyd-01",
+      "gw-lon-01",
+      "gw-mum-01",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 6,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 68,
+    "distinct_cipher_strings": 13,
+    "top_cipher_strings": {
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 20": 14,
+      "ikev2:aes256gcm16-prfsha384-ecp256": 14,
+      "ikev2:aes256gcm16-prfsha384-modp2048": 13,
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 19": 10,
+      "ikev2/aes-256-gcm/sha384/group19": 9
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.01,
+      "W03": 0.0,
+      "W04": 1.0,
+      "W05": 0.0,
+      "W06": 1.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.029,
+      "W10": 0.0,
+      "W11": 0.0,
+      "W12": 0.0,
+      "W13": 0.0,
+      "W14": 0.0,
+      "W15": 0.0
+    },
+    "systemic_findings": [
+      "W04",
+      "W06"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv2",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-GCM",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "19",
+        "share": 0.404
+      },
+      "auth_method": {
+        "value": "PSK",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 0.0,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.019,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.0,
+        "share": null
+      },
+      "dpd": {
+        "value": 1.0,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 37.89,
+      "median_ike_lifetime_h": 16.0,
+      "median_ipsec_lifetime_h": 5.29,
+      "median_client_age_d": 742,
+      "mean_failed_auth": 0.08,
+      "median_mb": 1871.4,
+      "split_tunnel_rate": 0.0
+    },
+    "remediation": [
+      "Enable PFS on child SAs / use ECDHE-only TLS suites.",
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA."
+    ],
+    "class_mix": {
+      "IKEV2_BRANCH_PSK": 104
+    },
+    "traits": [
+      {
+        "feature": "session duration",
+        "z": 1.4,
+        "direction": "higher"
+      },
+      {
+        "feature": "upload ratio",
+        "z": 1.37,
+        "direction": "higher"
+      },
+      {
+        "feature": "PFS",
+        "z": -1.23,
+        "direction": "lower"
+      },
+      {
+        "feature": "auth strength",
+        "z": -1.13,
+        "direction": "lower"
+      }
+    ]
+  },
+  {
+    "group": 8,
+    "name": "IKEv2 \u00b7 AES-256-GCM \u00b7 DH20 \u00b7 PSK",
+    "size": 183,
+    "share": 0.0457,
+    "mean_risk": 23.0,
+    "tier": "Medium",
+    "gateways": [
+      "gw-blr-01",
+      "gw-dc-core",
+      "gw-hyd-01",
+      "gw-lon-01",
+      "gw-mum-01",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 6,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 92,
+    "distinct_cipher_strings": 12,
+    "top_cipher_strings": {
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 19": 29,
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 20": 21,
+      "ikev2:aes256gcm16-prfsha384-ecp384": 21,
+      "ikev2:aes256gcm16-prfsha384-modp2048": 19,
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 14": 19
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.0,
+      "W03": 0.0,
+      "W04": 0.0,
+      "W05": 0.0,
+      "W06": 1.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.005,
+      "W10": 0.0,
+      "W11": 0.005,
+      "W12": 0.0,
+      "W13": 0.016,
+      "W14": 0.0,
+      "W15": 0.0
+    },
+    "systemic_findings": [
+      "W06"
+    ],
+    "is_systemic": true,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv2",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-GCM",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "20",
+        "share": 0.355
+      },
+      "auth_method": {
+        "value": "PSK",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 1.0,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.016,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.005,
+        "share": null
+      },
+      "dpd": {
+        "value": 1.0,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 42.8,
+      "median_ike_lifetime_h": 16.07,
+      "median_ipsec_lifetime_h": 4.42,
+      "median_client_age_d": 926,
+      "mean_failed_auth": 0.13,
+      "median_mb": 1261.9,
+      "split_tunnel_rate": 0.005
+    },
+    "remediation": [
+      "Replace PSKs with certificate auth; for users, enforce SAML/EAP with MFA."
+    ],
+    "class_mix": {
+      "IKEV2_BRANCH_PSK": 183
+    },
+    "traits": [
+      {
+        "feature": "session duration",
+        "z": 1.44,
+        "direction": "higher"
+      },
+      {
+        "feature": "upload ratio",
+        "z": 1.22,
+        "direction": "higher"
+      },
+      {
+        "feature": "auth strength",
+        "z": -1.13,
+        "direction": "lower"
+      },
+      {
+        "feature": "traffic volume",
+        "z": 0.95,
+        "direction": "higher"
+      }
+    ]
+  },
+  {
+    "group": 0,
+    "name": "IKEv2 \u00b7 AES-256-GCM \u00b7 DH19 \u00b7 ECDSA-CERT",
+    "size": 854,
+    "share": 0.2135,
+    "mean_risk": 10.7,
+    "tier": "Low",
+    "gateways": [
+      "gw-blr-01",
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-fra-01",
+      "gw-hyd-01",
+      "gw-lon-01",
+      "gw-mum-01",
+      "gw-mum-02",
+      "gw-nyc-01",
+      "gw-sgp-01"
+    ],
+    "n_gateways": 10,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto",
+      "strongswan"
+    ],
+    "n_users": 544,
+    "distinct_cipher_strings": 18,
+    "top_cipher_strings": {
+      "AES256GCM-SHA384 DH20": 112,
+      "ikev2:aes256gcm16-prfsha384-ecp256": 111,
+      "IKEV2 esp-aes-gcm-256 esp-sha384-hmac group 19": 104,
+      "AES256GCM-SHA384 DH19": 103,
+      "ikev2/aes-256-gcm/sha384/group20": 101
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.008,
+      "W03": 0.0,
+      "W04": 0.009,
+      "W05": 0.0,
+      "W06": 0.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.075,
+      "W10": 0.288,
+      "W11": 0.105,
+      "W12": 0.151,
+      "W13": 0.013,
+      "W14": 0.034,
+      "W15": 0.018
+    },
+    "systemic_findings": [],
+    "is_systemic": false,
+    "dominant": {
+      "protocol": {
+        "value": "IKEv2",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-GCM",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "19",
+        "share": 0.491
+      },
+      "auth_method": {
+        "value": "ECDSA-CERT",
+        "share": 0.507
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 0.991,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.712,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.351,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.982,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 1.15,
+      "median_ike_lifetime_h": 15.44,
+      "median_ipsec_lifetime_h": 2.55,
+      "median_client_age_d": 217,
+      "mean_failed_auth": 0.17,
+      "median_mb": 62.9,
+      "split_tunnel_rate": 0.351
+    },
+    "remediation": [],
+    "class_mix": {
+      "IKEV2_MODERN": 795,
+      "IKEV2_STALE_NOPFS": 59
+    },
+    "traits": [
+      {
+        "feature": "cert key strength",
+        "z": 0.97,
+        "direction": "higher"
+      },
+      {
+        "feature": "auth strength",
+        "z": 0.84,
+        "direction": "higher"
+      },
+      {
+        "feature": "PFS",
+        "z": 0.8,
+        "direction": "higher"
+      },
+      {
+        "feature": "AEAD usage",
+        "z": 0.72,
+        "direction": "higher"
+      }
+    ]
+  },
+  {
+    "group": 6,
+    "name": "TLS-VPN \u00b7 AES-256-GCM \u00b7 TLS1.2 \u00b7 SAML+CERT",
+    "size": 328,
+    "share": 0.082,
+    "mean_risk": 1.7,
+    "tier": "Low",
+    "gateways": [
+      "gw-blr-01",
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-lon-01",
+      "gw-mum-01",
+      "gw-nyc-01"
+    ],
+    "n_gateways": 6,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto"
+    ],
+    "n_users": 272,
+    "distinct_cipher_strings": 4,
+    "top_cipher_strings": {
+      "ECDHE-ECDSA-AES256-GCM-SHA384": 83,
+      "ECDHE-RSA-AES256-GCM-SHA384": 83,
+      "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384": 82,
+      "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384": 80
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.0,
+      "W03": 0.0,
+      "W04": 0.012,
+      "W05": 0.0,
+      "W06": 0.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.0,
+      "W10": 0.027,
+      "W11": 0.0,
+      "W12": 0.021,
+      "W13": 0.021,
+      "W14": 0.037,
+      "W15": 0.021
+    },
+    "systemic_findings": [],
+    "is_systemic": false,
+    "dominant": {
+      "protocol": {
+        "value": "TLS-VPN",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-GCM",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "19",
+        "share": 0.503
+      },
+      "auth_method": {
+        "value": "SAML+CERT",
+        "share": 0.524
+      },
+      "tls_version": {
+        "value": "TLS1.2",
+        "share": 0.524
+      },
+      "pfs": {
+        "value": 0.988,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.973,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.018,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.979,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 1.28,
+      "median_ike_lifetime_h": 0.0,
+      "median_ipsec_lifetime_h": 0.0,
+      "median_client_age_d": 77,
+      "mean_failed_auth": 0.22,
+      "median_mb": 69.1,
+      "split_tunnel_rate": 0.018
+    },
+    "remediation": [],
+    "class_mix": {
+      "SSLVPN_TLS_STRONG": 328
+    },
+    "traits": [
+      {
+        "feature": "child SA lifetime",
+        "z": -1.58,
+        "direction": "lower"
+      },
+      {
+        "feature": "IKE SA lifetime",
+        "z": -1.58,
+        "direction": "lower"
+      },
+      {
+        "feature": "MFA",
+        "z": 1.04,
+        "direction": "higher"
+      },
+      {
+        "feature": "client age",
+        "z": -0.85,
+        "direction": "lower"
+      }
+    ]
+  },
+  {
+    "group": 5,
+    "name": "TLS-VPN \u00b7 AES-256-GCM \u00b7 TLS1.2 \u00b7 SAML+CERT",
+    "size": 337,
+    "share": 0.0843,
+    "mean_risk": 1.5,
+    "tier": "Low",
+    "gateways": [
+      "gw-blr-01",
+      "gw-blr-02",
+      "gw-del-01",
+      "gw-lon-01",
+      "gw-mum-01",
+      "gw-nyc-01"
+    ],
+    "n_gateways": 6,
+    "vendors": [
+      "cisco",
+      "fortinet",
+      "paloalto"
+    ],
+    "n_users": 291,
+    "distinct_cipher_strings": 4,
+    "top_cipher_strings": {
+      "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384": 89,
+      "ECDHE-RSA-AES256-GCM-SHA384": 84,
+      "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384": 83,
+      "ECDHE-ECDSA-AES256-GCM-SHA384": 81
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.0,
+      "W03": 0.0,
+      "W04": 0.027,
+      "W05": 0.0,
+      "W06": 0.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.0,
+      "W10": 0.012,
+      "W11": 0.0,
+      "W12": 0.027,
+      "W13": 0.012,
+      "W14": 0.03,
+      "W15": 0.003
+    },
+    "systemic_findings": [],
+    "is_systemic": false,
+    "dominant": {
+      "protocol": {
+        "value": "TLS-VPN",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "AES-256-GCM",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "19",
+        "share": 0.504
+      },
+      "auth_method": {
+        "value": "SAML+CERT",
+        "share": 0.513
+      },
+      "tls_version": {
+        "value": "TLS1.2",
+        "share": 0.513
+      },
+      "pfs": {
+        "value": 0.973,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.988,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.012,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.997,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 1.42,
+      "median_ike_lifetime_h": 0.0,
+      "median_ipsec_lifetime_h": 0.0,
+      "median_client_age_d": 78,
+      "mean_failed_auth": 0.19,
+      "median_mb": 75.3,
+      "split_tunnel_rate": 0.012
+    },
+    "remediation": [],
+    "class_mix": {
+      "SSLVPN_TLS_STRONG": 337
+    },
+    "traits": [
+      {
+        "feature": "child SA lifetime",
+        "z": -1.58,
+        "direction": "lower"
+      },
+      {
+        "feature": "IKE SA lifetime",
+        "z": -1.58,
+        "direction": "lower"
+      },
+      {
+        "feature": "MFA",
+        "z": 1.07,
+        "direction": "higher"
+      },
+      {
+        "feature": "cert key strength",
+        "z": 1.01,
+        "direction": "higher"
+      }
+    ]
+  },
+  {
+    "group": 3,
+    "name": "WireGuard \u00b7 CHACHA20-POLY1305 \u00b7 X25519-KEY",
+    "size": 406,
+    "share": 0.1015,
+    "mean_risk": 1.2,
+    "tier": "Low",
+    "gateways": [
+      "gw-dc-core",
+      "gw-fra-01",
+      "gw-hyd-01"
+    ],
+    "n_gateways": 3,
+    "vendors": [
+      "strongswan"
+    ],
+    "n_users": 325,
+    "distinct_cipher_strings": 1,
+    "top_cipher_strings": {
+      "Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s": 406
+    },
+    "prevalence": {
+      "W01": 0.0,
+      "W02": 0.0,
+      "W03": 0.0,
+      "W04": 0.0,
+      "W05": 0.0,
+      "W06": 0.0,
+      "W07": 0.0,
+      "W08": 0.0,
+      "W09": 0.0,
+      "W10": 0.025,
+      "W11": 0.0,
+      "W12": 0.03,
+      "W13": 0.02,
+      "W14": 0.0,
+      "W15": 0.015
+    },
+    "systemic_findings": [],
+    "is_systemic": false,
+    "dominant": {
+      "protocol": {
+        "value": "WireGuard",
+        "share": 1.0
+      },
+      "mode": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "encryption": {
+        "value": "CHACHA20-POLY1305",
+        "share": 1.0
+      },
+      "integrity": {
+        "value": "AEAD",
+        "share": 1.0
+      },
+      "dh_group": {
+        "value": "31",
+        "share": 1.0
+      },
+      "auth_method": {
+        "value": "X25519-KEY",
+        "share": 1.0
+      },
+      "tls_version": {
+        "value": "n/a",
+        "share": 1.0
+      },
+      "pfs": {
+        "value": 1.0,
+        "share": null
+      },
+      "mfa": {
+        "value": 0.975,
+        "share": null
+      },
+      "split_tunnel": {
+        "value": 0.025,
+        "share": null
+      },
+      "dpd": {
+        "value": 0.985,
+        "share": null
+      }
+    },
+    "behaviour": {
+      "median_duration_h": 2.24,
+      "median_ike_lifetime_h": 0.03,
+      "median_ipsec_lifetime_h": 0.03,
+      "median_client_age_d": 106,
+      "mean_failed_auth": 0.12,
+      "median_mb": 109.4,
+      "split_tunnel_rate": 0.025
+    },
+    "remediation": [],
+    "class_mix": {
+      "WIREGUARD": 406
+    },
+    "traits": [
+      {
+        "feature": "rekey rate",
+        "z": 2.95,
+        "direction": "higher"
+      },
+      {
+        "feature": "renegotiation rate",
+        "z": 2.63,
+        "direction": "higher"
+      },
+      {
+        "feature": "MFA",
+        "z": 1.04,
+        "direction": "higher"
+      },
+      {
+        "feature": "cert key strength",
+        "z": 1.01,
+        "direction": "higher"
+      }
+    ]
+  }
+]

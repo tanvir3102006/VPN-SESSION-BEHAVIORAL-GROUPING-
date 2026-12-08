@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPN Session Grouping – Security Assessment</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --surface-2: #f3f3f3;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --muted-dot: #c9c9c9;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --seq-0: #f1f1f1; --seq-1: #cce3fd; --seq-2: #9dc8f7; --seq-3: #6aabf1; --seq-4: #338ced; --seq-5: #2370cd; --seq-6: #1757ac; --seq-7: #0e3d7e;
+  --accent-wash: rgba(37,125,224,0.08); --hm-hi-text: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --surface-2: #222222;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --muted-dot: #4a4a4a;
+    --seq-0: #262626; --seq-1: #0e3d7e; --seq-2: #0f4a96; --seq-3: #1757ac; --seq-4: #2370cd; --seq-5: #338ced; --seq-6: #6aabf1; --seq-7: #b6d5f8;
+    --accent-wash: rgba(51,140,237,0.14); --hm-hi-text: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --surface-2: #222222;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-2: #e76624; --muted-dot: #4a4a4a;
+  --seq-0: #262626; --seq-1: #0e3d7e; --seq-2: #0f4a96; --seq-3: #1757ac; --seq-4: #2370cd; --seq-5: #338ced; --seq-6: #6aabf1; --seq-7: #b6d5f8;
+  --accent-wash: rgba(51,140,237,0.14); --hm-hi-text: #0b0b0b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+.viz-root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 24px clamp(12px, 3vw, 40px) 60px; font-size: 14px; line-height: 1.45; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 16px; margin: 0 0 4px; font-weight: 650; }
+h3 { font-size: 14px; margin: 16px 0 6px; font-weight: 650; }
+.sub { color: var(--text-secondary); margin: 0 0 12px; font-size: 13px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.grid { display: grid; gap: 16px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 16px; }
+.kpi .label { color: var(--text-secondary); font-size: 12px; }
+.kpi .value { font-size: 28px; font-weight: 650; margin: 2px 0; }
+.kpi .cmp { font-size: 12px; color: var(--text-secondary); }
+.two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); margin-bottom: 16px; align-items: start; }
+.sticky { position: sticky; top: 12px; }
+@media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
+.section { margin-bottom: 16px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; align-items: center; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
+svg .val { fill: var(--text-primary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  max-width: 320px; display: none; }
+.tip b { font-weight: 650; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 12px; }
+.toolbar input { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-1); color: var(--text-primary); min-width: 220px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 11.5px; position: sticky; top: 0; background: var(--surface-1); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--accent-wash); }
+tr.row.sel td { background: var(--accent-wash); }
+tr.row.sel td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+td.prof { white-space: normal; min-width: 220px; max-width: 340px; }
+td.prof .note { display: block; font-size: 11px; }
+td.hm { text-align: center; padding: 0; min-width: 30px; border: 2px solid var(--surface-1); border-radius: 4px; font-size: 10.5px;
+  font-variant-numeric: tabular-nums; height: 30px; }
+th.hm { text-align: center; cursor: help; padding: 6px 2px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.badge .dot { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #fff; font-weight: 700; }
+.badge.Low .dot { background: var(--good); } .badge.Medium .dot { background: var(--warning); color: #0b0b0b; }
+.badge.High .dot { background: var(--serious); } .badge.Critical .dot { background: var(--critical); }
+.minibar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); vertical-align: middle; margin-right: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 11.5px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; background: var(--surface-2); }
+.finding { border-left: 3px solid var(--axis); padding: 6px 10px; margin: 6px 0; background: var(--surface-2); border-radius: 0 8px 8px 0; }
+.finding.critical { border-left-color: var(--critical); } .finding.high { border-left-color: var(--serious); }
+.finding.medium { border-left-color: var(--warning); } .finding.low { border-left-color: var(--good); }
+.finding .t { font-weight: 600; font-size: 13px; } .finding .r { color: var(--text-secondary); font-size: 12px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; font-size: 12.5px; }
+.kv div:nth-child(odd) { color: var(--text-secondary); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.note { font-size: 12px; color: var(--text-secondary); }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.tabs { display: flex; gap: 6px; }
+.ctl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 22px; margin-top: 12px; }
+.fld { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.fld > label, .fld > .lbl { color: var(--text-secondary); font-weight: 600; font-size: 12px; display: flex; justify-content: space-between; }
+.fld > label output, .fld .lbl output { color: var(--text-primary); font-variant-numeric: tabular-nums; font-weight: 650; }
+.fld input[type=number], .fld input[type=file] { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface-1); color: var(--text-primary); width: 100%; }
+.fld input[type=range] { width: 100%; accent-color: var(--series-1); }
+.fld > label.chk { justify-content: flex-start; gap: 6px; align-items: center; font-weight: 400; color: var(--text-primary); }
+.fld > label.chk.strong { font-weight: 600; color: var(--text-secondary); }
+.fld .hint { color: var(--text-secondary); font-size: 11.5px; }
+.row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row2 input[type=number] { width: 80px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 12.5px; border: 0; background: var(--surface-1); color: var(--text-primary); padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+.ctl-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--grid); }
+.btn.primary { background: var(--series-1); color: #fff; border-color: transparent; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); background: var(--series-1); }
+.btn:disabled { opacity: .55; cursor: progress; }
+.status { font-size: 12.5px; color: var(--text-secondary); }
+.status.err { color: var(--critical); font-weight: 600; }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--axis); border-top-color: var(--series-1); border-radius: 50%;
+  animation: sp .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.dl a { color: var(--series-1); font-size: 12.5px; margin-right: 12px; }
+.busy #kpis, .busy .two, .busy .section:not(#controls) { opacity: .45; transition: opacity .2s; pointer-events: none; }
+.kx-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.kx-row input[type=range] { flex: 1; min-width: 200px; accent-color: var(--series-1); }
+.kx-val { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 80px; }
+.kx-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 12px; }
+.kx-cell { border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; text-align: center; cursor: pointer; background: var(--surface-1);
+  font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.kx-cell b { display: block; font-size: 13px; color: var(--text-primary); }
+.kx-cell .bar { height: 4px; border-radius: 2px; background: var(--series-1); margin: 4px auto 0; }
+.kx-cell:hover { background: var(--accent-wash); }
+.kx-cell.on { border-color: var(--series-1); box-shadow: inset 0 0 0 1px var(--series-1); background: var(--accent-wash); }
+.kx-cell.best b::after { content: " ★"; color: var(--series-1); }
+@media (forced-colors: active) { .badge .dot { forced-color-adjust: none; border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<div class="viz-root" id="root">
+  <div class="top">
+    <div>
+      <h1>VPN Session Behaviour Grouping — Security Assessment</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="tabs">
+      <button class="btn" id="themeBtn" title="Toggle light/dark">Theme</button>
+    </div>
+  </div>
+
+  <div class="card section" id="controls">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+      <h2>Run settings</h2><span class="status" id="paramSummary"></span>
+    </div>
+    <div id="liveControls" hidden>
+      <div class="ctl-grid">
+        <div class="fld">
+          <div class="lbl">Data source</div>
+          <div class="seg" id="srcSeg"><button data-v="synthetic">Synthetic</button><button data-v="upload">Upload CSV</button></div>
+          <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+          <span class="hint" id="uploadInfo">Generated estate with known configuration classes.</span>
+        </div>
+        <div class="fld syn"><label for="c_sessions">Sessions <output id="o_sessions"></output></label>
+          <input type="range" id="c_sessions" min="500" max="20000" step="500"></div>
+        <div class="fld syn"><label for="c_noise">Noise (drift / misconfig rate) <output id="o_noise"></output></label>
+          <input type="range" id="c_noise" min="0" max="0.6" step="0.01">
+          <span class="hint">Share of sessions with one parameter perturbed.</span></div>
+        <div class="fld"><label for="c_seed">Random seed</label><input type="number" id="c_seed" min="0" step="1"></div>
+
+        <div class="fld">
+          <div class="lbl">Number of groups k (stage 1)</div>
+          <div class="seg" id="kSeg"><button data-v="auto">Auto (best silhouette)</button><button data-v="fixed">Fixed k</button></div>
+          <div class="row2 kauto">from <input type="number" id="c_k_min" min="2" max="40"> to <input type="number" id="c_k_max" min="2" max="40"></div>
+          <div class="kfixed"><label for="c_k" class="hint" style="display:flex;justify-content:space-between">k = <output id="o_k"></output></label>
+            <input type="range" id="c_k" min="2" max="30" step="1"></div>
+        </div>
+        <div class="fld">
+          <div class="lbl">Algorithms</div>
+          <label class="chk"><input type="checkbox" id="m_kmeans"> k-means</label>
+          <label class="chk"><input type="checkbox" id="m_agg"> Agglomerative (Ward, ≤ 8,000 sessions)</label>
+        </div>
+        <div class="fld">
+          <label class="chk strong"><input type="checkbox" id="c_refine"> Stage-2 behavioural refinement</label>
+          <label for="c_refine_silhouette">Refinement silhouette threshold <output id="o_refine_silhouette"></output></label>
+          <input type="range" id="c_refine_silhouette" min="0" max="0.9" step="0.05">
+          <span class="hint">A group is split only if the split's silhouette is at least this value.</span>
+        </div>
+        <div class="fld"><label for="c_max_sub">Max sub-groups per split <output id="o_max_sub"></output></label>
+          <input type="range" id="c_max_sub" min="2" max="8" step="1"></div>
+        <div class="fld"><label for="c_systemic_threshold">Systemic prevalence threshold <output id="o_systemic_threshold"></output></label>
+          <input type="range" id="c_systemic_threshold" min="0.1" max="1" step="0.05">
+          <span class="hint">A weakness is systemic in a group when at least this share of sessions has it.</span></div>
+        <div class="fld"><label for="c_behaviour_weight">Behaviour feature weight <output id="o_behaviour_weight"></output></label>
+          <input type="range" id="c_behaviour_weight" min="0" max="3" step="0.1">
+          <span class="hint">0 = negotiated parameters only.</span></div>
+        <div class="fld"><label for="c_min_group_size">Minimum group size</label>
+          <input type="number" id="c_min_group_size" min="0" max="5000" step="1">
+          <span class="hint">0 = automatic (1% of sessions, at least 10). Used for coverage and refinement.</span></div>
+      </div>
+      <div class="ctl-actions">
+        <button class="btn primary" id="runBtn">Run assessment</button>
+        <button class="btn" id="resetBtn">Reset to defaults</button>
+        <span class="status" id="runStatus"></span>
+        <span style="flex:1"></span>
+        <span class="dl">Downloads: <a href="/files/dashboard.html" download>dashboard.html</a><a href="/files/sessions_clustered.csv" download>sessions.csv</a><a href="/files/group_profiles.json" download>profiles.json</a><a href="/files/metrics.json" download>metrics.json</a><a href="/files/assessment_report.md" download>report.md</a></span>
+      </div>
+      <details style="margin-top:12px" id="histWrap" hidden><summary>Run history (this browser session)</summary>
+        <div class="tablewrap" style="margin-top:8px"><table id="histTable"></table></div></details>
+    </div>
+    <p class="note" id="staticNote" hidden style="margin:8px 0 0">This is a static snapshot. To change noise, k or thresholds, run <span class="mono">python server.py</span> in the project folder and open <span class="mono">http://localhost:8000</span>.</p>
+  </div>
+
+  <div class="card section" id="kExplorer" hidden>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+      <h2>Explore results by number of groups (k)</h2>
+      <span class="status" id="kxInfo"></span>
+    </div>
+    <p class="sub" style="margin-top:4px">Pick a k to see the groups, metrics and weakness profiles for exactly that many groups. Every value is precomputed, so switching is instant. <b>Auto</b> shows the full method: best k by silhouette, plus stage-2 refinement.</p>
+    <div class="kx-row">
+      <div class="seg"><button id="kxAuto" aria-pressed="true">Auto</button><button id="kxManual" aria-pressed="false">Choose k</button></div>
+      <button class="btn" id="kxPrev" aria-label="Previous k">−</button>
+      <input type="range" id="kxSlider" min="2" max="16" step="1" aria-label="Number of groups k">
+      <button class="btn" id="kxNext" aria-label="Next k">+</button>
+      <span class="kx-val">k = <output id="kxVal">auto</output></span>
+    </div>
+    <div class="kx-strip" id="kxStrip"></div>
+  </div>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Proposed grouping vs cipher-suite baseline</h2>
+      <p class="sub">Higher is better for every metric. Silhouette ranges from −1 to 1; the rest from 0 to 1.</p>
+      <div class="legend" style="margin-bottom:6px"><span><span class="sw" style="background:var(--series-1)"></span>Proposed</span><span><span class="sw" style="background:var(--series-2)"></span>Baseline (cipher string)</span></div>
+      <div id="cmpChart"></div>
+      <details style="margin-top:8px"><summary>Table view</summary><div class="tablewrap" id="cmpTable"></div></details>
+    </div>
+    <div class="card">
+      <h2>Model selection</h2>
+      <p class="sub">Stage-1 silhouette by number of groups (k). The best k is then refined by behaviour within each group.</p>
+      <div class="legend" style="margin-bottom:6px"><span><span class="sw" style="background:var(--series-1)"></span>k-means</span><span><span class="sw" style="background:var(--series-2)"></span>Agglomerative (Ward)</span></div>
+      <div id="kChart"></div>
+      <p class="note" id="refineNote"></p>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>Session groups and weakness profiles</h2>
+    <p class="sub">Each row is a group of sessions with similar negotiated parameters and behaviour. Cells show the share of the group's sessions that have each weakness. Select a row for details.</p>
+    <div class="toolbar">
+      <div class="chips" id="tierFilter"></div>
+      <input id="search" type="search" placeholder="Filter by name, gateway, cipher…">
+      <span class="note" id="hmLegend"></span>
+    </div>
+    <div class="tablewrap"><table id="groupTable"></table></div>
+  </div>
+
+  <div class="grid two">
+    <div class="card sticky">
+      <h2 id="scatterTitle">Session map</h2>
+      <p class="sub">Sessions projected into 2-D (PCA of the feature space). The selected group is highlighted; all others are grey.</p>
+      <div id="scatter"></div>
+    </div>
+    <div class="card" id="detail"></div>
+  </div>
+
+  <div class="card section">
+    <h2>Systemic weak patterns across the estate</h2>
+    <p class="sub">A weakness is systemic when at least <span class="sysPct">60%</span> of a group's sessions have it and the group spans two or more gateways. Reviewing one tunnel at a time does not show this.</p>
+    <div class="tablewrap"><table id="systemicTable"></table></div>
+  </div>
+
+  <div class="card section">
+    <h2>Baseline: grouping by cipher-suite string</h2>
+    <p class="sub" id="baselineSub"></p>
+    <div class="tablewrap"><table id="baselineTable"></table></div>
+    <div style="margin-top:8px"><button class="btn" id="baselineMore">Show all</button></div>
+  </div>
+
+  <div class="card section">
+    <h2>Method</h2>
+    <div class="note" style="font-size:13px; line-height:1.6">
+      <p><b>Features.</b> Negotiated parameters are parsed into vendor-neutral strengths (cipher, integrity, DH group, authentication, TLS version, certificate key size, AEAD, PFS, aggressive mode, protocol). Behaviour adds MFA, split tunnelling, DPD, SA lifetimes, session duration, rekey and renegotiation rates, traffic volume and upload ratio, failed authentication attempts, and client age. Features are standardised; behaviour features carry weight 0.8.</p>
+      <p><b>Grouping.</b> Stage 1 runs k-means and Ward agglomerative clustering over a range of k (or a fixed k) and keeps the result with the best silhouette. Stage 2 splits a stage-1 group into 2–4 sub-groups only when the split is well separated (silhouette ≥ <span class="refPct">0.25</span>, adjustable) and every sub-group is at least the minimum size. This separates sessions that share a cipher suite but behave differently, such as no PFS, multi-day SAs and no MFA.</p>
+      <p><b>Baseline.</b> One group per exact cipher-suite string as the gateway logs it.</p>
+      <p><b>Metrics.</b> <i>Silhouette</i> is measured in the same feature space for both methods. <i>Purity</i> is the share of sessions in their group's majority configuration class. <i>Inverse purity</i> is how fully each class stays in one group, which penalises fragmentation. <i>Coverage</i> is the share of sessions in a group of at least the minimum size whose own silhouette is ≥ 0. <i>Weak-session coverage</i> is the share of sessions with a critical or high finding that land in a group where that weakness is systemic.</p>
+      <p><b>Risk score.</b> Points by severity (critical 30, high 18, medium 9, low 4) give a score of 100·(1 − e<sup>−points/70</sup>). Tiers: Critical ≥ 70, High ≥ 45, Medium ≥ 20.</p>
+    </div>
+  </div>
+  <div class="tip" id="tip"></div>
+</div>
+
+<script>
+let DATA = /*__DATA__*/null;
+const LIVE = /*__LIVE__*/false;
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const css = (v) => getComputedStyle($("#root")).getPropertyValue(v).trim();
+  const fmt = (x, d = 2) => (x === undefined || x === null) ? "–" : (typeof x === "number" ? x.toFixed(d) : x);
+  const pct = (x) => (x * 100).toFixed(0) + "%";
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const tip = $("#tip");
+  const showTip = (html, ev) => { tip.innerHTML = html; tip.style.display = "block";
+    const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px"; };
+  const hideTip = () => (tip.style.display = "none");
+  const TIER_ICON = { Low: "✓", Medium: "!", High: "▲", Critical: "✕" };
+  const badge = (t) => `<span class="badge ${t}"><span class="dot" aria-hidden="true">${TIER_ICON[t]}</span>${t}</span>`;
+  let RULES, M, P, B, groups, selected, tierSel = "All", query = "", SYS = 0.6;
+  let BASE = DATA, viewK = "auto";
+  function prepare() {
+    RULES = Object.fromEntries(DATA.rules.map((r) => [r.id, r]));
+    M = DATA.metrics; P = M.proposed; B = M.baseline;
+    groups = DATA.profiles.filter((g) => g.group !== -1);
+    SYS = (DATA.params && DATA.params.systemic_threshold) || 0.6;
+    if (!groups.some((g) => g.group === selected)) selected = groups[0].group;
+    if (tierSel !== "All" && !groups.some((g) => g.tier === tierSel)) tierSel = "All";
+  }
+  prepare();
+
+  // ---------- theme ----------
+  $("#themeBtn").onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark"; renderAll();
+  };
+
+  // ---------- header + KPIs ----------
+  function header() {
+    const period = DATA.meta.period && DATA.meta.period[0] !== "NaT" ? ` · ${DATA.meta.period[0]} → ${DATA.meta.period[1]}` : "";
+    $("#subtitle").textContent = `${M.n_sessions.toLocaleString()} sessions · ${M.n_gateways} gateways${period} · ` +
+      `${M.n_weak_sessions.toLocaleString()} sessions with ≥1 critical/high finding · method: ${P.method}`;
+    const q = DATA.params || {};
+    const src = q.source === "upload" ? `CSV: ${q.upload_name || "uploaded"}` : (q.noise !== undefined && q.noise !== null ? `synthetic, noise ${q.noise}` : "synthetic");
+    $("#paramSummary").textContent = q.k_min === undefined ? "" :
+      `${src} · seed ${q.seed} · k ${q.k_min === q.k_max ? "= " + q.k_min : q.k_min + "–" + q.k_max} · ${(q.methods || []).join(" + ")} · ` +
+      `refine ${q.refine ? "≥ " + q.refine_silhouette + " (max " + q.max_sub + ")" : "off"} · systemic ≥ ${pct(q.systemic_threshold)} · ` +
+      `behaviour ×${q.behaviour_weight} · min group ${q.min_group_size}` + (q.runtime_s !== undefined ? ` · ${q.runtime_s}s` : "");
+    document.querySelectorAll(".sysPct").forEach((e) => (e.textContent = pct(SYS)));
+    document.querySelectorAll(".refPct").forEach((e) => (e.textContent = q.refine_silhouette ?? 0.25));
+  }
+  function kpis() {
+    const crit = groups.filter((g) => g.tier === "Critical" || g.tier === "High");
+    const critSess = crit.reduce((a, g) => a + g.size, 0);
+    const tiles = [
+      ["Session groups", P.n_groups, `baseline: ${B.n_groups} strings (${B.singletons} singletons)`, 0],
+      ["Silhouette", P.silhouette, `baseline: ${fmt(B.silhouette, 3)}`, 3],
+      ["Purity vs config class", P.purity, P.purity !== undefined ? `baseline: ${fmt(B.purity, 3)} · inverse ${fmt(P.inverse_purity, 2)} vs ${fmt(B.inverse_purity, 2)}` : "no ground truth in input", 3],
+      ["Coverage", P.coverage, `baseline: ${pct(B.coverage)}`, "%"],
+      ["Weak-session coverage", P.weak_session_coverage, `baseline: ${pct(B.weak_session_coverage)}`, "%"],
+      ["High/critical groups", crit.length, `${critSess.toLocaleString()} sessions (${pct(critSess / M.n_sessions)})`, 0],
+    ];
+    $("#kpis").innerHTML = tiles.map(([l, v, c, d]) => `<div class="card kpi"><div class="label">${l}</div><div class="value">${v === undefined ? "–" : d === "%" ? pct(v) : d === 0 ? v : fmt(v, d)}</div><div class="cmp">${c}</div></div>`).join("");
+  }
+
+  // ---------- paired bar comparison ----------
+  function cmpChart() {
+    const mets = [["Silhouette", "silhouette"], ["Purity", "purity"], ["Inverse purity", "inverse_purity"], ["NMI", "nmi"],
+      ["Coverage", "coverage"], ["Weak-session coverage", "weak_session_coverage"]].filter(([, k]) => P[k] !== undefined);
+    const host = $("#cmpChart"); host.innerHTML = "";
+    const W = Math.max(320, host.clientWidth), L = 150, R = 44, bh = 11, gap = 2, rowH = 2 * bh + gap + 14, H = mets.length * rowH + 26;
+    const lo = Math.min(0, ...mets.map(([, k]) => Math.min(P[k], B[k]))), dlo = lo < 0 ? Math.floor(lo * 5) / 5 : 0;
+    const x = (v) => L + (v - dlo) / (1 - dlo) * (W - L - R);
+    const svg = el("svg", { width: W, height: H, role: "img", "aria-label": "Metric comparison" }, host);
+    for (let t = dlo; t <= 1.0001; t += 0.2) {
+      el("line", { x1: x(t), x2: x(t), y1: 0, y2: H - 20, stroke: css("--grid") }, svg);
+      el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, svg).textContent = t.toFixed(1);
+    }
+    el("line", { x1: x(0), x2: x(0), y1: 0, y2: H - 20, stroke: css("--axis") }, svg);
+    mets.forEach(([label, k], i) => {
+      const y0 = i * rowH + 6;
+      el("text", { x: L - 10, y: y0 + bh + 4, "text-anchor": "end", style: "fill:var(--text-primary);font-size:12px" }, svg).textContent = label;
+      [[P[k], "--series-1", "Proposed"], [B[k], "--series-2", "Baseline"]].forEach(([v, c, n], j) => {
+        const y = y0 + j * (bh + gap), x0 = x(0), x1 = x(v), left = Math.min(x0, x1), w = Math.max(1, Math.abs(x1 - x0));
+        const r = Math.min(4, w / 2);
+        // rounded data-end, square at baseline
+        const d = v >= 0
+          ? `M${left},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${bh - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - r}z`
+          : `M${left + w},${y}h-${w - r}a${r},${r} 0 0 0 -${r},${r}v${bh - 2 * r}a${r},${r} 0 0 0 ${r},${r}h${w - r}z`;
+        const bar = el("path", { d, fill: css(c) }, svg);
+        const hit = el("rect", { x: L, y: y - 1, width: W - L - R, height: bh + 2, fill: "transparent" }, svg);
+        hit.addEventListener("mousemove", (ev) => showTip(`<b>${label}</b><br>${n}: ${fmt(v, 3)}`, ev));
+        hit.addEventListener("mouseleave", hideTip);
+        el("text", { class: "val", x: (v >= 0 ? x1 + 5 : x0 + 5), y: y + bh - 1 }, svg).textContent = fmt(v, 3);
+      });
+    });
+    $("#cmpTable").innerHTML = `<table><tr><th>Metric</th><th class="num">Proposed</th><th class="num">Baseline</th></tr>` +
+      [["Groups", "n_groups", 0], ["Groups ≥ min size (" + M.min_group_size + ")", "n_groups_ge_min", 0], ["Singleton groups", "singletons", 0], ...mets.map(([l, k]) => [l, k, 4]), ["ARI", "ari", 4], ["Systemic groups", "systemic_groups", 0]]
+        .filter(([, k]) => P[k] !== undefined).map(([l, k, d]) => `<tr><td>${l}</td><td class="num">${d ? fmt(P[k], d) : P[k]}</td><td class="num">${d ? fmt(B[k], d) : B[k]}</td></tr>`).join("") + `</table>`;
+  }
+
+  // ---------- model selection line chart ----------
+  function kChart() {
+    const host = $("#kChart"); host.innerHTML = "";
+    const series = [["kmeans", "--series-1", "k-means"], ["agglomerative", "--series-2", "Agglomerative"]]
+      .map(([m, c, n]) => ({ n, c, pts: DATA.model_search.filter((d) => d.method === m).sort((a, b) => a.k - b.k) })).filter((s) => s.pts.length);
+    const all = series.flatMap((s) => s.pts), ks = [...new Set(all.map((d) => d.k))].sort((a, b) => a - b);
+    const W = Math.max(320, host.clientWidth), H = 220, L = 40, R = 16, T = 10, Bm = 30;
+    const ymin = Math.floor(Math.min(...all.map((d) => d.silhouette)) * 10) / 10, ymax = Math.ceil(Math.max(...all.map((d) => d.silhouette)) * 10) / 10;
+    const x = (k) => L + (k - ks[0]) / Math.max(1, ks[ks.length - 1] - ks[0]) * (W - L - R);
+    const y = (v) => T + (1 - (v - ymin) / (ymax - ymin || 1)) * (H - T - Bm);
+    const svg = el("svg", { width: W, height: H, role: "img", "aria-label": "Silhouette by k" }, host);
+    for (let t = ymin; t <= ymax + 1e-9; t += 0.1) {
+      el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = t.toFixed(1);
+    }
+    ks.forEach((k) => (el("text", { x: x(k), y: H - Bm + 16, "text-anchor": "middle" }, svg).textContent = k));
+    el("text", { x: (L + W - R) / 2, y: H - 2, "text-anchor": "middle" }, svg).textContent = "k (stage-1 groups)";
+    series.forEach((s) => {
+      el("path", { d: s.pts.map((p, i) => `${i ? "L" : "M"}${x(p.k)},${y(p.silhouette)}`).join(""), fill: "none", stroke: css(s.c), "stroke-width": 2 }, svg);
+    });
+    const best = all.reduce((a, b) => (b.silhouette > a.silhouette ? b : a));
+    el("circle", { cx: x(best.k), cy: y(best.silhouette), r: 5, fill: css(best.method === "kmeans" ? "--series-1" : "--series-2"), stroke: css("--surface-1"), "stroke-width": 2 }, svg);
+    el("text", { class: "val", x: x(best.k) + 8, y: y(best.silhouette) - 8 }, svg).textContent = `best k=${best.k} (${best.silhouette.toFixed(3)})`;
+    if (viewK !== "auto" && ks.includes(viewK)) {
+      el("line", { x1: x(viewK), x2: x(viewK), y1: T, y2: H - Bm, stroke: css("--text-secondary"), "stroke-dasharray": "3 3" }, svg);
+      el("text", { class: "val", x: x(viewK) + 4, y: T + 10 }, svg).textContent = `viewing k=${viewK}`;
+    }
+    const cross = el("line", { y1: T, y2: H - Bm, stroke: css("--axis"), visibility: "hidden" }, svg);
+    const dots = series.map((s) => el("circle", { r: 4, fill: css(s.c), stroke: css("--surface-1"), "stroke-width": 2, visibility: "hidden" }, svg));
+    const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - Bm, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", (ev) => {
+      const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left;
+      const k = ks.reduce((a, b) => (Math.abs(x(b) - mx) < Math.abs(x(a) - mx) ? b : a));
+      cross.setAttribute("x1", x(k)); cross.setAttribute("x2", x(k)); cross.setAttribute("visibility", "visible");
+      let html = `<b>k = ${k}</b>`;
+      series.forEach((s, i) => { const p = s.pts.find((d) => d.k === k); if (p) { dots[i].setAttribute("cx", x(k)); dots[i].setAttribute("cy", y(p.silhouette)); dots[i].setAttribute("visibility", "visible");
+        html += `<br><span class="sw" style="background:${css(s.c)}"></span>${s.n}: ${p.silhouette.toFixed(3)}`; } });
+      showTip(html + (BASE.sweep && BASE.sweep[k] ? `<br><span class="note">Click to view k = ${k}</span>` : ""), ev);
+      hit.onclick = () => { if (BASE.sweep && BASE.sweep[k]) setK(k); };
+      hit.style.cursor = BASE.sweep && BASE.sweep[k] ? "pointer" : "";
+    });
+    hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); });
+    $("#refineNote").textContent = viewK !== "auto" ? `Viewing exactly k = ${viewK} groups (no stage-2 refinement). Select Auto in the k explorer for the full method.` : DATA.refinement.length
+      ? `Stage-2 refinement split ${DATA.refinement.length} stage-1 group(s): ` + DATA.refinement.map((r) => `${r.k} sub-groups (silhouette ${r.silhouette.toFixed(2)})`).join(", ") + "."
+      : "Stage-2 refinement: no well-separated sub-groups found.";
+  }
+
+  // ---------- heatmap / group table ----------
+  const seqVar = (v) => v <= 0 ? "--seq-0" : `--seq-${Math.min(7, 1 + Math.floor(v * 6.999))}`;
+  function tierChips() {
+    const counts = { All: groups.length };
+    groups.forEach((g) => (counts[g.tier] = (counts[g.tier] || 0) + 1));
+    $("#tierFilter").innerHTML = ["All", "Critical", "High", "Medium", "Low"].map((t) =>
+      `<button class="btn" data-t="${t}" aria-pressed="${t === tierSel}">${t} (${counts[t] || 0})</button>`).join("");
+    $("#tierFilter").querySelectorAll("button").forEach((b) => (b.onclick = () => { tierSel = b.dataset.t; tierChips(); groupTable(); }));
+    $("#hmLegend").innerHTML = "Prevalence: " + [0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => `<span class="sw" style="background:var(${seqVar(v)});border:1px solid var(--border)"></span>${pct(v)}`).join(" ");
+  }
+  function groupTable() {
+    const maxSize = Math.max(...groups.map((g) => g.size));
+    const rows = groups.filter((g) => (tierSel === "All" || g.tier === tierSel) &&
+      (!query || (g.name + " " + g.gateways.join(" ") + " " + Object.keys(g.top_cipher_strings).join(" ")).toLowerCase().includes(query)));
+    const rid = DATA.rules.map((r) => r.id);
+    let h = `<tr><th>Group</th><th>Profile</th><th class="num">Sessions</th><th>Mean risk</th><th class="num">GWs</th><th class="num" title="Distinct cipher-suite strings in the group">Strings</th>` +
+      rid.map((r) => `<th class="hm" title="${esc(r + ": " + RULES[r].title + " (" + RULES[r].severity + ")")}">${r}</th>`).join("") + `</tr>`;
+    rows.forEach((g) => {
+      h += `<tr class="row ${g.group === selected ? "sel" : ""}" data-g="${g.group}"><td><b>G${g.group}</b></td><td class="prof">${esc(g.name)}${g.traits && g.traits.length ? `<span class="note">${g.traits.slice(0, 2).map((t) => t.direction + " " + esc(t.feature)).join(" · ")}</span>` : ""}</td>` +
+        `<td class="num"><span class="minibar" style="width:${Math.max(2, 60 * g.size / maxSize)}px"></span>${g.size}</td>` +
+        `<td>${badge(g.tier)} <span class="note">${g.mean_risk.toFixed(0)}</span></td><td class="num">${g.n_gateways}</td><td class="num">${g.distinct_cipher_strings}</td>` +
+        rid.map((r) => { const v = g.prevalence[r]; const dark = v >= 0.55;
+          return `<td class="hm" data-r="${r}" style="background:var(${seqVar(v)});color:${dark ? "var(--hm-hi-text)" : "var(--text-secondary)"}">${v >= SYS ? pct(v) : ""}</td>`; }).join("") + `</tr>`;
+    });
+    if (!rows.length) h += `<tr><td colspan="${6 + rid.length}" class="note">No groups match the filter.</td></tr>`;
+    $("#groupTable").innerHTML = h;
+    $("#groupTable").querySelectorAll("tr.row").forEach((tr) => {
+      tr.onclick = () => { selected = +tr.dataset.g; groupTable(); scatter(); detail(); };
+      tr.querySelectorAll("td.hm").forEach((td) => {
+        td.addEventListener("mousemove", (ev) => { const g = groups.find((x) => x.group === +tr.dataset.g), r = RULES[td.dataset.r];
+          showTip(`<b>G${g.group} · ${r.id}</b> ${esc(r.title)}<br>${pct(g.prevalence[r.id])} of ${g.size} sessions · severity ${r.severity}`, ev); });
+        td.addEventListener("mouseleave", hideTip);
+      });
+    });
+  }
+
+  // ---------- scatter ----------
+  function scatter() {
+    const host = $("#scatter"); host.innerHTML = "";
+    const pt = DATA.points, n = pt.pc1.length;
+    const W = Math.max(320, host.clientWidth), H = 420, pad = 16;
+    const xs = pt.pc1, ys = pt.pc2;
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+    const X = (v) => pad + (v - x0) / (x1 - x0) * (W - 2 * pad), Y = (v) => H - pad - (v - y0) / (y1 - y0) * (H - 2 * pad);
+    const cv = document.createElement("canvas"); const dpr = devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; cv.setAttribute("role", "img");
+    cv.setAttribute("aria-label", "Session scatter plot");
+    host.appendChild(cv); const c = cv.getContext("2d"); c.scale(dpr, dpr);
+    c.fillStyle = css("--muted-dot"); c.globalAlpha = 0.55;
+    for (let i = 0; i < n; i++) if (pt.group[i] !== selected) { c.beginPath(); c.arc(X(xs[i]), Y(ys[i]), 2.2, 0, 7); c.fill(); }
+    c.globalAlpha = 1; c.strokeStyle = css("--surface-1"); c.lineWidth = 1; c.fillStyle = css("--series-1");
+    for (let i = 0; i < n; i++) if (pt.group[i] === selected) { c.beginPath(); c.arc(X(xs[i]), Y(ys[i]), 3.4, 0, 7); c.fill(); c.stroke(); }
+    const g = groups.find((x) => x.group === selected);
+    $("#scatterTitle").textContent = `Session map: G${selected} highlighted (${g.size} sessions)`;
+    cv.addEventListener("mousemove", (ev) => {
+      const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+      let best = -1, bd = 100;
+      for (let i = 0; i < n; i++) { const d = (X(xs[i]) - mx) ** 2 + (Y(ys[i]) - my) ** 2; if (d < bd) { bd = d; best = i; } }
+      if (best < 0) return hideTip();
+      cv.style.cursor = "pointer";
+      showTip(`<b>${pt.session_id[best]}</b> · G${pt.group[best]}<br>${esc(pt.gateway[best])} (${esc(pt.vendor ? pt.vendor[best] : "")}) · ${esc(pt.protocol[best])}` +
+        `<br><span class="mono">${esc(pt.cipher_suite[best])}</span><br>Risk ${pt.risk_score[best]} · ${pt.risk_tier[best]}` +
+        (pt.findings[best] ? `<br>Findings: ${esc(pt.findings[best])}` : "") + `<br><span class="note">Click to select this group</span>`, ev);
+      cv.onclick = () => { selected = pt.group[best]; groupTable(); scatter(); detail(); };
+    });
+    cv.addEventListener("mouseleave", () => { hideTip(); cv.style.cursor = ""; });
+  }
+
+  // ---------- detail panel ----------
+  function detail() {
+    const g = groups.find((x) => x.group === selected);
+    const sev = { critical: 0, high: 1, medium: 2, low: 3 };
+    const sys = g.systemic_findings.slice().sort((a, b) => sev[RULES[a].severity] - sev[RULES[b].severity]);
+    const dom = g.dominant, b = g.behaviour;
+    const ciphers = Object.entries(g.top_cipher_strings);
+    const classes = Object.entries(g.class_mix || {});
+    $("#detail").innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div><h2>G${g.group} · ${esc(g.name)}</h2>
+        <p class="sub">${g.size} sessions (${pct(g.share)}) · ${g.n_gateways} gateways · ${g.vendors.length} vendors${g.n_users ? " · " + g.n_users + " users/peers" : ""}</p></div>
+        <div>${badge(g.tier)}<div class="note" style="text-align:right">risk ${g.mean_risk.toFixed(1)}</div></div>
+      </div>
+      ${g.traits && g.traits.length ? `<div class="chips" style="margin-bottom:6px">${g.traits.map((t) => `<span class="chip">${t.direction} ${esc(t.feature)} (z ${t.z > 0 ? "+" : ""}${t.z})</span>`).join("")}</div>` : ""}
+      <h3>Systemic weaknesses ${g.is_systemic ? "(seen on " + g.n_gateways + " gateways)" : ""}</h3>
+      ${sys.length ? sys.map((r) => `<div class="finding ${RULES[r].severity}"><div class="t">${r} · ${esc(RULES[r].title)} — ${pct(g.prevalence[r])}</div><div class="r">${RULES[r].severity.toUpperCase()} · ${esc(RULES[r].remediation)}</div></div>`).join("")
+        : `<p class="note">No weakness reaches ${pct(SYS)} prevalence in this group.</p>`}
+      <h3>Negotiated parameters (dominant)</h3>
+      <div class="kv">
+        <div>Protocol</div><div>${esc(dom.protocol.value)}${dom.mode.value !== "n/a" ? " · " + esc(dom.mode.value) + " mode" : ""} <span class="note">${pct(dom.protocol.share)}</span></div>
+        <div>Encryption / integrity</div><div>${esc(dom.encryption.value)} / ${esc(dom.integrity.value)} <span class="note">${pct(dom.encryption.share)}</span></div>
+        <div>${dom.protocol.value === "TLS-VPN" ? "TLS version" : "DH group"}</div><div>${dom.protocol.value === "TLS-VPN" ? esc(dom.tls_version.value) : esc(dom.dh_group.value)}</div>
+        <div>Authentication</div><div>${esc(dom.auth_method.value)} <span class="note">${pct(dom.auth_method.share)}</span></div>
+        <div>PFS · MFA · Split · DPD</div><div>${pct(dom.pfs.value)} · ${pct(dom.mfa.value)} · ${pct(dom.split_tunnel.value)} · ${pct(dom.dpd.value)}</div>
+      </div>
+      <h3>Behaviour (medians)</h3>
+      <div class="kv">
+        <div>Session duration</div><div>${b.median_duration_h} h</div>
+        <div>IKE / child SA lifetime</div><div>${b.median_ike_lifetime_h} h / ${b.median_ipsec_lifetime_h} h</div>
+        <div>Client age</div><div>${b.median_client_age_d} days</div>
+        <div>Failed auth (mean)</div><div>${b.mean_failed_auth}</div>
+        <div>Traffic</div><div>${b.median_mb} MB</div>
+      </div>
+      <h3>How the baseline sees this group</h3>
+      <p class="note">${g.distinct_cipher_strings} different cipher-suite strings, so string grouping splits this pattern into ${g.distinct_cipher_strings} separate reviews.</p>
+      <table>${ciphers.map(([s, c]) => `<tr><td class="mono">${esc(s)}</td><td class="num">${c}</td></tr>`).join("")}</table>
+      ${classes.length ? `<h3>Known configuration classes in group</h3><div class="chips">${classes.map(([k, v]) => `<span class="chip">${esc(k)}: ${v}</span>`).join("")}</div>` : ""}
+      <h3>Gateways</h3><div class="chips">${g.gateways.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>`;
+  }
+
+  // ---------- systemic patterns ----------
+  function systemic() {
+    const pt = DATA.points, rows = [];
+    DATA.rules.forEach((r) => {
+      const gs = groups.filter((g) => g.systemic_findings.includes(r.id) && g.is_systemic);
+      if (!gs.length) return;
+      const affected = groups.reduce((a, g) => a + Math.round(g.prevalence[r.id] * g.size), 0);
+      const gw = new Set(gs.flatMap((g) => g.gateways));
+      rows.push({ r, gs, affected, gw: gw.size });
+    });
+    const sev = { critical: 0, high: 1, medium: 2, low: 3 };
+    rows.sort((a, b) => sev[a.r.severity] - sev[b.r.severity] || b.affected - a.affected);
+    const maxA = Math.max(...rows.map((x) => x.affected), 1);
+    $("#systemicTable").innerHTML = `<tr><th>Weakness</th><th>Severity</th><th class="num">Sessions affected</th><th>Systemic in groups</th><th class="num">Gateways</th><th>Remediation</th></tr>` +
+      rows.map((x) => `<tr><td><b>${x.r.id}</b> ${esc(x.r.title)}</td><td>${badge({ critical: "Critical", high: "High", medium: "Medium", low: "Low" }[x.r.severity])}</td>` +
+        `<td class="num"><span class="minibar" style="width:${Math.max(2, 70 * x.affected / maxA)}px"></span>${x.affected.toLocaleString()} (${pct(x.affected / M.n_sessions)})</td>` +
+        `<td>${x.gs.map((g) => `<a href="#" data-g="${g.group}" style="color:inherit">G${g.group}</a>`).join(", ")}</td><td class="num">${x.gw}</td>` +
+        `<td style="white-space:normal;min-width:260px" class="note">${esc(x.r.remediation)}</td></tr>`).join("");
+    $("#systemicTable").querySelectorAll("a[data-g]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); selected = +a.dataset.g; groupTable(); scatter(); detail(); $("#groupTable").scrollIntoView({ behavior: "smooth", block: "center" }); }));
+  }
+
+  // ---------- baseline table ----------
+  let baselineAll = false;
+  function baseline() {
+    const bp = DATA.baseline_profiles.slice().sort((a, b) => b.size - a.size);
+    const pt = DATA.points;
+    const map = {}; for (let i = 0; i < pt.baseline_group.length; i++) { (map[pt.baseline_group[i]] ||= new Set()).add(pt.group[i]); }
+    const tiny = bp.filter((g) => g.size < M.min_group_size).length;
+    $("#baselineSub").textContent = `${bp.length} cipher-string groups. ${tiny} are below the minimum group size (${M.min_group_size}), and ${B.singletons} contain a single session. ` +
+      `The same configuration appears under different vendor notations, and sessions with different behaviour share one string.`;
+    const rows = baselineAll ? bp : bp.slice(0, 12);
+    $("#baselineTable").innerHTML = `<tr><th>Cipher-suite string</th><th class="num">Sessions</th><th>Mean risk</th><th class="num">Gateways</th><th>Maps to proposed groups</th></tr>` +
+      rows.map((g) => `<tr><td class="mono">${esc(Object.keys(g.top_cipher_strings)[0])}</td><td class="num">${g.size}</td><td>${badge(g.tier)} <span class="note">${g.mean_risk.toFixed(0)}</span></td>` +
+        `<td class="num">${g.n_gateways}</td><td>${[...(map[g.group] || [])].sort((a, b) => a - b).map((x) => "G" + x).join(", ")}</td></tr>`).join("");
+    $("#baselineMore").textContent = baselineAll ? "Show top 12" : `Show all ${bp.length}`;
+    $("#baselineMore").onclick = () => { baselineAll = !baselineAll; baseline(); };
+  }
+
+  $("#search").addEventListener("input", (e) => { query = e.target.value.toLowerCase().trim(); groupTable(); });
+  // ---------- k explorer ----------
+  function applyView() {
+    const sw = BASE.sweep && BASE.sweep[String(viewK)];
+    if (viewK === "auto" || !sw) { DATA = BASE; }
+    else {
+      DATA = Object.assign({}, BASE, {
+        profiles: sw.profiles, refinement: [],
+        metrics: Object.assign({}, BASE.metrics, { proposed: sw.metrics }),
+        points: Object.assign({}, BASE.points, { group: sw.labels }),
+      });
+    }
+    prepare(); renderAll();
+  }
+  function kExplorer() {
+    const ks = Object.keys(BASE.sweep || {}).map(Number).sort((a, b) => a - b);
+    $("#kExplorer").hidden = !ks.length;
+    if (!ks.length) return;
+    if (viewK !== "auto" && !ks.includes(viewK)) viewK = "auto";
+    const sl = $("#kxSlider"); sl.min = ks[0]; sl.max = ks[ks.length - 1];
+    const autoK = BASE.metrics.proposed.n_groups;
+    if (viewK !== "auto") sl.value = viewK; else if (!sl.dataset.touched) sl.value = Math.min(ks[ks.length - 1], Math.max(ks[0], autoK));
+    $("#kxVal").textContent = viewK === "auto" ? `auto (${autoK})` : viewK;
+    $("#kxAuto").setAttribute("aria-pressed", viewK === "auto"); $("#kxManual").setAttribute("aria-pressed", viewK !== "auto");
+    sl.style.opacity = viewK === "auto" ? 0.5 : 1;
+    const sils = ks.map((k) => BASE.sweep[k].metrics.silhouette), smax = Math.max(...sils), smin = Math.min(0, ...sils);
+    const bestK = ks[sils.indexOf(smax)];
+    $("#kxStrip").innerHTML = ks.map((k, i) => {
+      const m = BASE.sweep[k].metrics, w = Math.max(6, 100 * (sils[i] - smin) / ((smax - smin) || 1));
+      return `<div class="kx-cell ${viewK === k ? "on" : ""} ${k === bestK ? "best" : ""}" data-k="${k}" title="k=${k}: silhouette ${fmt(m.silhouette, 3)}${m.purity !== undefined ? ", purity " + fmt(m.purity, 3) : ""}, coverage ${pct(m.coverage)}">` +
+        `<b>${k}</b>${fmt(m.silhouette, 2)}<div class="bar" style="width:${w}%"></div></div>`;
+    }).join("");
+    $("#kxStrip").querySelectorAll(".kx-cell").forEach((c) => (c.onclick = () => setK(+c.dataset.k)));
+    const m = DATA.metrics.proposed;
+    $("#kxInfo").innerHTML = (viewK === "auto" ? `Showing <b>Auto</b>: ${esc(m.method)}` : `Showing <b>exactly ${viewK} groups</b>`) +
+      ` · silhouette ${fmt(m.silhouette, 3)}` + (m.purity !== undefined ? ` · purity ${fmt(m.purity, 3)}` : "") + ` · coverage ${pct(m.coverage)}`;
+  }
+  function setK(k) { viewK = k; if (k !== "auto") $("#kxSlider").dataset.touched = "1"; applyView(); }
+  $("#kxAuto").onclick = () => setK("auto");
+  $("#kxManual").onclick = () => setK(+$("#kxSlider").value);
+  $("#kxSlider").addEventListener("input", (e) => setK(+e.target.value));
+  const stepK = (d) => { const sl = $("#kxSlider"); const v = Math.min(+sl.max, Math.max(+sl.min, (viewK === "auto" ? +sl.value : viewK) + d)); setK(v); };
+  $("#kxPrev").onclick = () => stepK(-1); $("#kxNext").onclick = () => stepK(1);
+
+  function renderAll() { kExplorer(); header(); kpis(); cmpChart(); kChart(); tierChips(); groupTable(); scatter(); detail(); systemic(); baseline(); }
+  renderAll();
+
+  // ---------- live controls (only when served by server.py) ----------
+  function controls() {
+    if (!LIVE) { $("#staticNote").hidden = false; return; }
+    $("#liveControls").hidden = false;
+    const D = LIVE.defaults;
+    const KEY = "vpnsg.settings";
+    let st;
+    try { st = Object.assign({}, D, JSON.parse(sessionStorage.getItem(KEY) || "{}")); } catch (e) { st = Object.assign({}, D); }
+    st.source = "synthetic";
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+    const ranges = { sessions: 0, noise: 2, k: 0, refine_silhouette: 2, max_sub: 0, systemic_threshold: 2, behaviour_weight: 1 };
+    const nums = ["seed", "k_min", "k_max", "min_group_size"];
+    const segs = { srcSeg: "source", kSeg: "k_mode" };
+    let uploaded = null;
+
+    function paint() {
+      Object.entries(ranges).forEach(([k, d]) => {
+        $("#c_" + k).value = st[k];
+        const o = $("#o_" + k);
+        if (o) o.textContent = k === "systemic_threshold" ? pct(st[k]) : k === "sessions" ? Number(st[k]).toLocaleString() : Number(st[k]).toFixed(d);
+      });
+      nums.forEach((k) => ($("#c_" + k).value = st[k]));
+      Object.entries(segs).forEach(([id, k]) => $("#" + id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === st[k])));
+      $("#m_kmeans").checked = st.methods.includes("kmeans");
+      $("#m_agg").checked = st.methods.includes("agglomerative");
+      $("#c_refine").checked = !!st.refine;
+      ["c_refine_silhouette", "c_max_sub"].forEach((id) => ($("#" + id).disabled = !st.refine));
+      document.querySelectorAll(".kauto").forEach((e) => (e.style.display = st.k_mode === "auto" ? "" : "none"));
+      document.querySelectorAll(".kfixed").forEach((e) => (e.style.display = st.k_mode === "fixed" ? "" : "none"));
+      document.querySelectorAll(".syn").forEach((e) => (e.style.display = st.source === "synthetic" ? "" : "none"));
+      $("#uploadInfo").textContent = st.source === "synthetic" ? "Generated estate with known configuration classes."
+        : uploaded ? `${uploaded.name}: ${uploaded.rows.toLocaleString()} sessions${uploaded.has_ground_truth ? " (has config_class → purity reported)" : " (no config_class → purity not reported)"}. Click Upload CSV again to replace.`
+        : "Choose a CSV file (schema in README).";
+      const est = st.k_mode === "fixed" ? 1 : (st.k_max - st.k_min + 1) * st.methods.length;
+      $("#runStatus").className = "status";
+      if (!$("#runBtn").disabled) $("#runStatus").textContent = `${est} stage-1 model${est > 1 ? "s" : ""} to fit` + (est > 20 ? " — may take a while" : "");
+      save();
+    }
+    Object.keys(ranges).forEach((k) => $("#c_" + k).addEventListener("input", (e) => { st[k] = +e.target.value; paint(); }));
+    nums.forEach((k) => $("#c_" + k).addEventListener("change", (e) => { st[k] = Math.round(+e.target.value || 0); paint(); }));
+    Object.entries(segs).forEach(([id, k]) => $("#" + id).querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      st[k] = b.dataset.v;
+      if (id === "srcSeg" && b.dataset.v === "upload") $("#csvFile").click();
+      paint();
+    })));
+    const methods = () => { st.methods = [$("#m_kmeans").checked && "kmeans", $("#m_agg").checked && "agglomerative"].filter(Boolean); paint(); };
+    $("#m_kmeans").onchange = methods; $("#m_agg").onchange = methods;
+    $("#c_refine").onchange = (e) => { st.refine = e.target.checked; paint(); };
+    $("#resetBtn").onclick = () => { st = Object.assign({}, D); paint(); };
+
+    $("#csvFile").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      $("#uploadInfo").textContent = `Uploading ${f.name}…`;
+      try {
+        const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "text/csv", "X-Filename": f.name }, body: await f.text() });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText);
+        uploaded = j; st.source = "upload";
+      } catch (err) { uploaded = null; st.source = "synthetic"; status("Upload failed: " + err.message, true); }
+      e.target.value = ""; paint();
+    };
+
+    function status(msg, err) { $("#runStatus").className = "status" + (err ? " err" : ""); $("#runStatus").innerHTML = msg; }
+    const hist = [];
+    function history(d) {
+      const q = d.params || {}, p = d.metrics.proposed, b = d.metrics.baseline;
+      hist.unshift({ src: q.source === "upload" ? (q.upload_name || "csv") : "synthetic", n: d.metrics.n_sessions, noise: q.noise, seed: q.seed,
+        k: q.k_min === q.k_max ? String(q.k_min) : `${q.k_min}–${q.k_max}`, method: p.method, ref: q.refine ? q.refine_silhouette : "off",
+        groups: p.n_groups, sil: p.silhouette, pur: p.purity, cov: p.coverage, wcov: p.weak_session_coverage, bsil: b.silhouette, bcov: b.coverage, t: q.runtime_s });
+      $("#histWrap").hidden = false;
+      $("#histTable").innerHTML = `<tr><th>#</th><th>Data</th><th class="num">Sessions</th><th class="num">Noise</th><th class="num">Seed</th><th>k</th><th>Chosen</th><th class="num">Refine</th><th class="num">Groups</th><th class="num">Silhouette</th><th class="num">Purity</th><th class="num">Coverage</th><th class="num">Weak cov.</th><th class="num">Baseline sil. / cov.</th><th class="num">Time</th></tr>` +
+        hist.map((h, i) => `<tr><td>${hist.length - i}</td><td>${esc(h.src)}</td><td class="num">${h.n}</td><td class="num">${h.noise ?? "–"}</td><td class="num">${h.seed}</td><td>${h.k}</td><td>${esc(h.method)}</td><td class="num">${h.ref}</td><td class="num">${h.groups}</td>` +
+          `<td class="num">${fmt(h.sil, 3)}</td><td class="num">${fmt(h.pur, 3)}</td><td class="num">${h.cov !== undefined ? pct(h.cov) : "–"}</td><td class="num">${pct(h.wcov)}</td><td class="num">${fmt(h.bsil, 3)} / ${pct(h.bcov)}</td><td class="num">${h.t ?? "–"}s</td></tr>`).join("");
+    }
+    history(DATA);
+
+    $("#runBtn").onclick = async () => {
+      if (!st.methods.length) return status("Select at least one algorithm.", true);
+      if (st.k_mode === "auto" && st.k_min > st.k_max) return status("k min must be ≤ k max.", true);
+      if (st.source === "upload" && !uploaded) return status("Upload a CSV first.", true);
+      $("#runBtn").disabled = true; $("#root").classList.add("busy");
+      const t0 = performance.now();
+      status(`<span class="spin"></span>Running assessment…`);
+      try {
+        const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText);
+        BASE = j; viewK = "auto"; DATA = BASE; prepare(); renderAll(); history(BASE);
+        status(`Done in ${((performance.now() - t0) / 1000).toFixed(1)}s · ${P.n_groups} groups · silhouette ${fmt(P.silhouette, 3)}` +
+          (P.purity !== undefined ? ` · purity ${fmt(P.purity, 3)}` : "") + ` · coverage ${pct(P.coverage)}`);
+      } catch (err) { status("Run failed: " + esc(err.message), true); }
+      finally { $("#runBtn").disabled = false; $("#root").classList.remove("busy"); }
+    };
+    paint();
+  }
+  controls();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { cmpChart(); kChart(); scatter(); }, 150); });
+})();
+</script>
+</body>
+</html>
